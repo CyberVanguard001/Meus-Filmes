@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas Recs - Upload Vídeos</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f0f0f;
+            color: white;
+            overflow-x: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #fff, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .add-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        .add-btn:hover { transform: scale(1.05); box-shadow: 0 10px 25px rgba(255,107,107,0.4); }
+        .main-content { margin-top: 100px; padding: 2rem 0; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .movie-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+        }
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .movie-video {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #333;
+        }
+        .movie-info {
+            padding: 1.5rem;
+        }
+        .movie-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #ffd700;
+        }
+        .movie-year { color: #4ecdc4; font-size: 0.9rem; margin-bottom: 1rem; }
+        .movie-rating {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        .movie-desc {
+            color: #ccc;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-bottom: 1.5rem;
+        }
+        .play-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .play-btn:hover { transform: scale(1.02); }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #1a1a1a;
+            padding: 3rem;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            position: relative;
+        }
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2.5rem;
+            cursor: pointer;
+            color: #ccc;
+        }
+        .video-player {
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            background: #000;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+        }
+        input[type="file"] {
+            padding: 0.5rem;
+            background: #333;
+        }
+        .file-info {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .save-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .save-btn:hover { transform: scale(1.02); box-shadow: 0 10px 25px rgba(255,107,107,0.4); }
+        @media (max-width: 768px) {
+            .container { padding: 0 1rem; }
+            .movies-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">🎬 Minhas Recs + Upload</div>
+            <button class="add-btn" onclick="openAddModal()">+ Nova Rec</button>
+        </nav>
+    </header>
+
+    <div class="main-content">
+        <div class="container">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalMovies">0</div>
+                    <div>Total de Recs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="background: linear-gradient(45deg, #4ecdc4, #44a08d); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" id="filmesCount">0</div>
+                    <div>Filmes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="background: linear-gradient(45deg, #45b7d1, #3498db); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" id="seriesCount">0</div>
+                    <div>Séries</div>
+                </div>
+            </div>
+
+            <div class="movies-grid" id="moviesGrid"></div>
+        </div>
+    </div>
+
+    <!-- Modal ADICIONAR -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddModal()">&times;</span>
+            <h2 style="margin-bottom: 2rem; color: #ffd700; text-align: center;">📱 Upload do Celular</h2>
+            <form id="movieForm">
+                <div class="form-group">
+                    <label>🎥 Vídeo do Celular *</label>
+                    <input type="file" id="videoFile" accept="video/*" required>
+                    <div id="fileInfo" class="file-info" style="display: none;"></div>
+                </div>
+                <div class="form-group">
+                    <label>📝 Título *</label>
+                    <input type="text" id="title" placeholder="Ex: Meu trailer do Oppenheimer" required>
+                </div>
+                <div class="form-group">
+                    <label>🎭 Tipo *</label>
+                    <select id="type" required>
+                        <option value="">Escolha...</option>
+                        <option value="filme">Filme</option>
+                        <option value="serie">Série</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>⭐ Nota (1-10)</label>
+                    <input type="number" id="rating" min="1" max="10" placeholder="10">
+                </div>
+                <div class="form-group">
+                    <label>📄 Descrição</label>
+                    <textarea id="description" rows="3" placeholder="Por que recomendo? Trailer massa!"></textarea>
+                </div>
+                <button type="submit" class="save-btn">💾 Salvar Vídeo</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal PLAYER -->
+    <div id="playerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePlayerModal()">&times;</span>
+            <div style="text-align: center;">
+                <video id="videoPlayer" class="video-player" controls></video>
+                <div id="playerInfo" style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let movies = JSON.parse(localStorage.getItem('movies')) || [];
+        let videoFiles = JSON.parse(localStorage.getItem('videoFiles')) || {};
+
+        // Preview do arquivo
+        document.getElementById('videoFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const fileInfo = document.getElementById('fileInfo');
+            if (file) {
+                fileInfo.innerHTML = `✅ ${file.name}<br>📏 ${Math.round(file.size/1024/1024*10)/10}MB • ${Math.round(file.duration)}s`;
+                fileInfo.style.display = 'block';
+            }
+        });
+
+        function saveData() {
+            localStorage.setItem('movies', JSON.stringify(movies));
+            localStorage.setItem('videoFiles', JSON.stringify(videoFiles));
+            updateStats();
+            renderMovies();
+        }
+
+        function updateStats() {
+            const total = movies.length;
+            const filmes = movies.filter(m => m.type === 'filme').length;
+            const series = movies.filter(m => m.type === 'serie').length;
+            
+            document.getElementById('totalMovies').textContent = total;
+            document.getElementById('filmesCount').textContent = filmes;
+            document.getElementById('seriesCount').textContent = series;
+        }
+
+        function renderMovies() {
+            const grid = document.getElementById('moviesGrid');
+            grid.innerHTML = movies.map(movie => `
+                <div class="movie-card" onclick="playVideo('${movie.videoId}')">
+                    <video class="movie-video" src="${videoFiles[movie.videoId]}" muted></video>
+                    <div class="movie-info">
+                        <div class="movie-title">${movie.title}</div>
+                        <div class="movie-year">${movie.type}</div>
+                        ${movie.rating ? `<div class="movie-rating">⭐ ${movie.rating}/10</div>` : ''}
+                        <div class="movie-desc">${movie.description || 'Clique para assistir'}</div>
+                        <button class="play-btn">▶️ ASSISTIR</button>
+                    </div>
+                </div>
+            `).reverse().join('');
+        }
+
+        function playVideo(videoId) {
+            const video = document.getElementById('videoPlayer');
+            const movie = movies.find(m => m.videoId === videoId);
+            video.src = videoFiles[videoId];
+            document.getElementById('playerInfo').innerHTML = `
+                <h3>${movie.title}</h3>
+                <p>${movie.description || ''}</p>
+                ${movie.rating ? `<div style="color: #ff6b6b; font-weight: bold;">⭐ ${movie.rating}/10</div>` : ''}
+            `;
+            document.getElementById('playerModal').style.display = 'flex';
+            video.play();
+        }
+
+        // Modais
+        function openAddModal() { document.getElementById('addModal').style.display = 'flex'; }
+        function closeAddModal() { 
+            document.getElementById('addModal').style.display = 'none'; 
+            document.getElementById('movieForm').reset();
+            document.getElementById('fileInfo').style.display = 'none';
+        }
+        function closePlayerModal() { 
+            document.getElementById('playerModal').style.display = 'none'; 
+            document.getElementById('videoPlayer').pause();
+        }
+
+        // Form submit
+        document.getElementById('movieForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const file = document.getElementById('videoFile').files[0];
+            if (!file) return;
+
+            const videoId = Date.now().toString();
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                videoFiles[videoId] = e.target.result;
+                
+                movies.push({
+                    videoId: videoId,
+                    title: document.getElementById('title').value,
+                    type: document.getElementById('type').value,
+                    rating: document.getElementById('rating').value,
+                    description: document.getElementById('description').value
+                });
+                
+                saveData();
+                closeAddModal();
+                alert('✅ Vídeo salvo! Clique nele pra assistir!');
+            };
+            
+            reader.readAsDataURL(file);
+        });
+
+        // Clicks fora do modal
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeAddModal();
+                closePlayerModal();
+            }
+        };
+
+        // Init
+        updateStats();
+        renderMovies();
+    </script>
+</body>
+</html>
